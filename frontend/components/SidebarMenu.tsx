@@ -11,6 +11,7 @@ const navItems = [
   { href: "/special-maps", label: "特殊主題地圖" },
   { divider: true },
   { href: "/recommend_settings", label: "推薦設定" },
+  { href: "/daily-notes", label: "每日挑戰心得" },
   { href: "/tutorial", label: "入門教學" },
   { href: "/quick-reference/id", label: "速查筆記" },
   { href: "/glossary", label: "名詞解釋" },

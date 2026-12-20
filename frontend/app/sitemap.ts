@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes: PagePath[] = [
     '/',
     '/daily-challenge',
+    '/daily-notes',
     '/tutorial/intro',
     '/tutorial/street-coverage',
     '/tutorial/flags-domains',
