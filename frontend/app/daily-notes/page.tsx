@@ -73,17 +73,20 @@ function NoteContent({ note }: { note: DailyNote }) {
             <h3 className="flex flex-wrap items-baseline gap-3 mb-2">
               <span className="text-zinc-400 text-sm">第 {i + 1} 回合</span>
               <span className="text-lg font-semibold text-white">{round.country}</span>
+            </h3>
+            <NoteBody body={round.body} />
+            <p className="mt-3 text-sm text-zinc-400">
+              得分{" "}
               <span
                 className={
                   round.score === 5000
-                    ? "ml-auto font-bold text-amber-300"
-                    : "ml-auto font-semibold text-zinc-300"
+                    ? "text-lg font-bold text-amber-300"
+                    : "text-lg font-semibold text-white"
                 }
               >
                 {round.score === 5000 ? "5K!" : round.score.toLocaleString()}
               </span>
-            </h3>
-            <NoteBody body={round.body} />
+            </p>
           </li>
         ))}
       </ol>
