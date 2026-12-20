@@ -18,6 +18,17 @@ describe("parseStreetViewUrl", () => {
     });
   });
 
+  it("accepts the varying 'a' value seen in real shared links", () => {
+    const real =
+      "https://www.google.com/maps/@43.9187516,2.1193649,170a,24.5y,275.24h,95.64t/data=" +
+      "!3m7!1e1!3m5!1s-kTe7TdeEY9a4IeZELC_6Q!2e0!6shttps:%2F%2Fx!7i16384!8i8192";
+    expect(parseStreetViewUrl(real)).toMatchObject({
+      panoId: "-kTe7TdeEY9a4IeZELC_6Q",
+      heading: 275.24,
+      tilt: 95.64,
+    });
+  });
+
   it("returns null for short links and non street view URLs", () => {
     expect(parseStreetViewUrl("https://maps.app.goo.gl/abc")).toBeNull();
     expect(parseStreetViewUrl("https://www.google.com/maps/@25.03,121.56,15z")).toBeNull();

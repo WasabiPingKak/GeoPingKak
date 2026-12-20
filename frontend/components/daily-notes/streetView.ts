@@ -2,7 +2,8 @@
 //
 // 分享出來的完整網址長這樣：
 //   https://www.google.com/maps/@25.03,121.56,3a,75y,90.5h,95.3t/data=!3m7!1e1!3m5!1s<panoId>!2e0...
-// 「3a」表示街景模式，h 是水平朝向，t 是俯仰（90 為水平），data 裡 !1s 後面是街景全景圖 ID。
+// 「a」「y」兩段是視角相關數值（實際網址常見 3a、12a、170a），h 是水平朝向，
+// t 是俯仰（90 為水平），data 裡 !1s 後面是街景全景圖 ID。
 // maps.app.goo.gl 短網址要先轉址才拿得到上面的資訊，瀏覽器端受跨網域限制做不到，
 // 所以由 scripts/resolve-streetview-links.mjs 事先解析好存進 data/streetViewLinks.json。
 
@@ -15,7 +16,7 @@ export type StreetViewPose = {
   tilt: number;
 };
 
-const POSE_RE = /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),3a,[\d.]+y,([\d.]+)h(?:,([\d.]+)t)?/;
+const POSE_RE = /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),[\d.]+a,[\d.]+y,([\d.]+)h(?:,([\d.]+)t)?/;
 const PANO_RE = /!1s([^!]+)!2e/;
 
 export function parseStreetViewUrl(url: string): StreetViewPose | null {

@@ -45,12 +45,12 @@ export const DAILY_NOTES: DailyNote[] = [
       {
         country: "法國",
         score: 4994,
-        // TODO: 原文的 maps.app.goo.gl/Ym2oY… 被截斷，補上完整網址後取代這段說明
         body: `只看到 05 區碼，代表在法國西南方
 沒看到黑色屋頂，所以離庇里牛斯山應該有點距離
 本來以為死定了
 結果看到一個有用的路標
 法國居然存在有用的路標
+https://maps.app.goo.gl/ttS5vL9WcpkQoUBK8
 Toulouse 很大
 所以在附近也找到了 Montauban 與 Rodez
 走出城鎮一部回頭看到地名 Albi
@@ -73,11 +73,11 @@ Toulouse 很大
       {
         country: "新加坡",
         score: 5000,
-        // TODO: 原文的 maps.app.goo.gl/vswhK… 被截斷，補上完整網址後插在 Sixth Avenue DT7 下一行
         body: `綠色路牌+靠左行駛+超大量的綠化
 應該是新加坡的某個住宅區深處
 成功逃出住宅區後找到一個捷運站
 Sixth Avenue DT7
+https://maps.app.goo.gl/mWbN7PW7h1JpYhZ58
 感謝地圖上有按照順序編好的捷運站圖示
 馬上就找到捷運站回推住宅區`,
       },
