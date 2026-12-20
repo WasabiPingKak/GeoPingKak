@@ -55,7 +55,11 @@ export default function NoteCollapse({
             總分 <span className="font-bold text-white">{total.toLocaleString()}</span>
           </span>
           {display === "spoiler" && (
-            <span className="text-xs px-2 py-1 rounded bg-amber-900/60 border border-amber-700 text-amber-300">
+            <span
+              className={
+                "text-xs px-2 py-1 rounded bg-amber-900/60 border border-amber-700 text-amber-300"
+              }
+            >
               今天的題目，還沒玩的話先別打開
             </span>
           )}

@@ -20,6 +20,40 @@ function toBlocks(body: string): Block[] {
   return blocks;
 }
 
+const URL_RE = /(https?:\/\/[^\s]+)/;
+
+// 文字裡的一般網址（維基百科、官網等）變成可以點的連結
+function Linkified({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(URL_RE).map((part, i) =>
+        i % 2 === 1 ? (
+          <a
+            key={i}
+            href={part}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-400 underline break-all"
+          >
+            {safeDecode(part)}
+          </a>
+        ) : (
+          part
+        )
+      )}
+    </>
+  );
+}
+
+// 維基百科的中文網址是編碼過的，顯示時轉回看得懂的文字
+function safeDecode(url: string): string {
+  try {
+    return decodeURI(url);
+  } catch {
+    return url;
+  }
+}
+
 function StreetViewEmbed({ url }: { url: string }) {
   const pose = parseStreetViewUrl(RESOLVED[url] ?? url);
   if (!pose) {
@@ -64,7 +98,7 @@ export default function NoteBody({ body }: { body: string }) {
           <StreetViewEmbed key={i} url={block.url} />
         ) : (
           <p key={i} className="whitespace-pre-line">
-            {block.text.trim()}
+            <Linkified text={block.text.trim()} />
           </p>
         )
       )}

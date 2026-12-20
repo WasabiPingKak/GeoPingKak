@@ -69,6 +69,11 @@ function NotePreview({ note }: { note: DailyNote }) {
 function NoteContent({ note }: { note: DailyNote }) {
   return (
     <>
+      {note.intro && (
+        <div className="mb-4">
+          <NoteBody body={note.intro} />
+        </div>
+      )}
       <ol className="space-y-6">
         {note.rounds.map((round, i) => (
           <li key={i} className="border-t border-zinc-700 pt-4">
@@ -92,6 +97,11 @@ function NoteContent({ note }: { note: DailyNote }) {
           </li>
         ))}
       </ol>
+      {note.outro && (
+        <div className="border-t border-zinc-700 mt-6 pt-4">
+          <NoteBody body={note.outro} />
+        </div>
+      )}
     </>
   );
 }

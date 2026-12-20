@@ -29,7 +29,7 @@ export function loadDailyNotes(dir = NOTES_DIR): DailyNote[] {
       notes.push({
         date,
         image: imageFile && `/daily-notes/${month}/${imageFile}`,
-        rounds: parseNoteText(text, `daily-notes/${month}/${file}`),
+        ...parseNoteText(text, `daily-notes/${month}/${file}`),
       });
     }
   }
