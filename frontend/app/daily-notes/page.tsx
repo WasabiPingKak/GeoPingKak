@@ -3,7 +3,8 @@ import Image from "next/image";
 import JsonLd from "@/components/shared/JsonLd";
 import NoteBody from "@/components/daily-notes/NoteBody";
 import NoteCollapse from "@/components/daily-notes/NoteCollapse";
-import { DAILY_NOTES, type DailyNote } from "@/data/dailyNotes";
+import { loadDailyNotes } from "@/components/daily-notes/loadNotes";
+import type { DailyNote } from "@/components/daily-notes/parseNote";
 import { PAGE_DATES, toIsoDateTime } from "@/data/pageDates";
 
 const URL = "https://geopingkak.web.app/daily-notes";
@@ -51,22 +52,23 @@ function formatTitle(date: string): string {
   return `${y}/${m}/${d}（${weekday}）每日挑戰`;
 }
 
+// 成績圖只有距離跟分數，看不出國家，收合時也照樣顯示
+function NotePreview({ note }: { note: DailyNote }) {
+  if (!note.image) return null;
+  return (
+    <Image
+      src={note.image}
+      alt={`${note.date} 每日挑戰成績`}
+      width={1080}
+      height={1080}
+      className="w-full max-w-xs rounded-lg"
+    />
+  );
+}
+
 function NoteContent({ note }: { note: DailyNote }) {
-  const total = note.rounds.reduce((sum, r) => sum + r.score, 0);
   return (
     <>
-      <p className="text-zinc-300 mb-4">
-        總分 <span className="text-2xl font-bold text-white">{total.toLocaleString()}</span>
-      </p>
-      {note.image && (
-        <Image
-          src={note.image}
-          alt={`${note.date} 每日挑戰成績`}
-          width={1080}
-          height={1080}
-          className="w-full max-w-sm rounded-lg mb-6"
-        />
-      )}
       <ol className="space-y-6">
         {note.rounds.map((round, i) => (
           <li key={i} className="border-t border-zinc-700 pt-4">
@@ -95,7 +97,8 @@ function NoteContent({ note }: { note: DailyNote }) {
 }
 
 export default function DailyNotesPage() {
-  const allDates = DAILY_NOTES.map((n) => n.date);
+  const notes = loadDailyNotes();
+  const allDates = notes.map((n) => n.date);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",
@@ -123,12 +126,14 @@ export default function DailyNotesPage() {
         </a>
         的心得
       </p>
-      {DAILY_NOTES.map((note) => (
+      {notes.map((note) => (
         <NoteCollapse
           key={note.date}
           date={note.date}
           allDates={allDates}
           title={formatTitle(note.date)}
+          total={note.rounds.reduce((sum, r) => sum + r.score, 0)}
+          preview={note.image && <NotePreview note={note} />}
         >
           <NoteContent note={note} />
         </NoteCollapse>

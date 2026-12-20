@@ -10,3 +10,7 @@ Snipaste_*
 
 # Test coverage
 .coverage
+
+# 每日挑戰心得的工作區（草稿不進 git）
+daily-notes/inbox/*
+!daily-notes/inbox/.gitkeep

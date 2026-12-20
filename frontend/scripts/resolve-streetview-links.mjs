@@ -1,16 +1,18 @@
-// 把 data/dailyNotes.ts 裡的 maps.app.goo.gl 短網址解析成完整的 Google 地圖網址，
+// 把 daily-notes/ 各月份心得裡的 maps.app.goo.gl 短網址解析成完整的 Google 地圖網址，
 // 存到 data/streetViewLinks.json，頁面再從完整網址取出街景座標與朝向來嵌入。
 // 瀏覽器端受跨網域限制無法自己跟轉址，所以要在本機先跑：
 //
 //   node scripts/resolve-streetview-links.mjs
 //
 // 已經解析過的短網址會沿用，不會重抓。
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import path from "node:path";
 
-const NOTES = fileURLToPath(new URL("../data/dailyNotes.ts", import.meta.url));
+const NOTES_DIR = fileURLToPath(new URL("../../daily-notes", import.meta.url));
 const OUT = fileURLToPath(new URL("../data/streetViewLinks.json", import.meta.url));
-const SHORT_RE = /https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\/[A-Za-z0-9_-]+/g;
+// 草稿裡可能省略 https://，網頁那邊會自動補上，這裡也一樣補
+const SHORT_RE = /(?:https:\/\/)?(?:maps\.app\.goo\.gl|goo\.gl\/maps)\/[A-Za-z0-9_-]+/g;
 
 async function resolve(shortUrl) {
   let url = shortUrl;
@@ -24,8 +26,15 @@ async function resolve(shortUrl) {
   throw new Error(`轉址後沒有拿到街景網址：${shortUrl} → ${url}`);
 }
 
-const source = await readFile(NOTES, "utf8");
-const shortUrls = [...new Set(source.match(SHORT_RE) ?? [])];
+let source = "";
+for (const month of await readdir(NOTES_DIR)) {
+  if (!/^\d{4}-\d{2}$/.test(month)) continue;
+  for (const file of await readdir(path.join(NOTES_DIR, month))) {
+    if (file.endsWith(".txt")) source += await readFile(path.join(NOTES_DIR, month, file), "utf8");
+  }
+}
+const withScheme = (u) => (u.startsWith("https://") ? u : `https://${u}`);
+const shortUrls = [...new Set((source.match(SHORT_RE) ?? []).map(withScheme))];
 
 let existing = {};
 try {

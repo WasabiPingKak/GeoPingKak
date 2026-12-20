@@ -119,7 +119,9 @@ GeoPingKak/
 │   │   │   └── mapTitles.ts
 │   │   ├── daily-notes/
 │   │   │   ├── NoteBody.tsx          # 心得內文，自成一行的 Google 地圖網址轉成街景 iframe
-│   │   │   ├── NoteCollapse.tsx      # 收合外框（Client），依讀者當下日期決定防雷／展開
+│   │   │   ├── NoteCollapse.tsx      # 收合外框（Client），依讀者當下日期決定防雷／展開，成績圖收合時也顯示
+│   │   │   ├── loadNotes.ts          # build 時讀根目錄 daily-notes/YYYY-MM/*.txt（伺服器端）
+│   │   │   ├── parseNote.ts          # 心得 txt → 回合資料（「1. 國家」標題、最後一行分數）
 │   │   │   ├── spoiler.ts            # 防雷規則：台灣或 UTC 還在當天就收合，最新已過的一篇展開
 │   │   │   └── streetView.ts         # 街景網址 → 免金鑰嵌入網址
 │   │   ├── quick-reference/
@@ -175,7 +177,6 @@ GeoPingKak/
 │   │
 │   ├── data/
 │   │   ├── casualguessr.ts           # CasualGuessr 導流網址（一律連到站，不直接開局）
-│   │   ├── dailyNotes.ts             # 每日挑戰心得內容（新的加在最前面，步驟見檔頭註解）
 │   │   ├── streetViewLinks.json      # 短網址 → 完整街景網址，由 scripts/resolve-streetview-links.mjs 產生
 │   │   ├── glossary.ts               # 名詞解釋資料
 │   │   └── pageDates.ts              # 各頁發佈日與更新日（metadata、sitemap、JSON-LD 共用）
@@ -192,6 +193,7 @@ GeoPingKak/
 │   │   ├── lib/svg-map.mjs           # 產生 SVG 地圖的共用工具（弧線投影簡化、路徑壓縮、標籤位置）
 │   │   ├── generate-jp-region-map.mjs # 產生日本地圖 SVG 資料（node scripts/generate-jp-region-map.mjs）
 │   │   ├── resolve-streetview-links.mjs # 解析心得裡的 maps.app.goo.gl 短網址（node scripts/resolve-streetview-links.mjs）
+│   │   ├── sync-daily-notes-images.mjs # dev / build 前把 daily-notes/ 的成績圖複製到 public/
 │   │   ├── build-ntpc-lamp-stats.mjs # 新北市路燈 CSV → data/ntpc-lamp-stats.json（CSV 不進 repo，路徑當參數傳）
 │   │   ├── generate-ntpc-lamp-map.mjs # 產生新北市路燈地圖 SVG 資料（node scripts/generate-ntpc-lamp-map.mjs）
 │   │   └── data/
@@ -202,7 +204,7 @@ GeoPingKak/
 │   ├── public/
 │   │   ├── logo.png                  # 網站 Logo（用於側邊欄）
 │   │   ├── quick-reference/jp/japan-regions-area-codes.png # 日本地圖完整解析度下載檔
-│   │   ├── daily-notes/              # 每日挑戰心得的成績圖（<日期>.jpg）
+│   │   ├── daily-notes/              # build 前由 sync-daily-notes-images.mjs 從根目錄 daily-notes/ 複製，不進 git
 │   │   ├── og-image.png              # Open Graph 預覽圖
 │   │   └── data/
 │   │       └── countries.json
@@ -211,6 +213,10 @@ GeoPingKak/
 │   ├── next.config.ts
 │   ├── tsconfig.json
 │   └── package.json
+│
+├── daily-notes/                      # 每日挑戰心得內容（格式與上架步驟見 daily-notes/README.md）
+│   ├── inbox/                        # 草稿工作區，不進 git
+│   └── YYYY-MM/                      # 上架完的定稿：YYYY-MM-DD.txt + 同名成績圖
 │
 ├── bot/                              # Discord Notification Bot (Cloud Run Job)
 │   ├── main.py                       # 進入點：呼叫 API → 發 Discord Webhook

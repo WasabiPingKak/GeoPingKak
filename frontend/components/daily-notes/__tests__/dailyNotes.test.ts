@@ -5,7 +5,8 @@ import {
   parseStreetViewUrl,
   toStreetViewEmbedUrl,
 } from "../streetView";
-import { DAILY_NOTES } from "@/data/dailyNotes";
+import { loadDailyNotes } from "../loadNotes";
+import { parseNoteText } from "../parseNote";
 import streetViewLinks from "@/data/streetViewLinks.json";
 
 const FULL_URL =
@@ -90,21 +91,56 @@ describe("decideDisplay", () => {
   });
 });
 
-describe("DAILY_NOTES", () => {
-  it("is sorted newest first with unique YYYY-MM-DD dates", () => {
-    const dates = DAILY_NOTES.map((n) => n.date);
-    for (const d of dates) expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(new Set(dates).size).toBe(dates.length);
-    expect([...dates].sort().reverse()).toEqual(dates);
+describe("parseNoteText", () => {
+  it("splits rounds, takes the last line as score and keeps the body lines", () => {
+    const text = "1. 納米比亞\n開場\n看到皮卡\n2,843\n\n\n2. 法國\n路標\n" +
+      "maps.app.goo.gl/abc123\n5000 \n";
+    expect(parseNoteText(text)).toEqual([
+      { country: "納米比亞", score: 2843, body: "開場\n看到皮卡" },
+      { country: "法國", score: 5000, body: "路標\nhttps://maps.app.goo.gl/abc123" },
+    ]);
   });
 
-  it("has scores between 0 and 5000", () => {
-    for (const note of DAILY_NOTES) {
+  it("does not treat a body line like '3. xxx' as a header out of order", () => {
+    const rounds = parseNoteText("1. 越南\n3. 這行是內文\n4962\n");
+    expect(rounds).toHaveLength(1);
+    expect(rounds[0].body).toBe("3. 這行是內文");
+  });
+
+  it("throws when a round does not end with a score", () => {
+    expect(() => parseNoteText("1. 越南\n沒有分數\n")).toThrow("第 1 回合");
+    expect(() => parseNoteText("1. 越南\n5001\n")).toThrow("0 到 5000");
+    expect(() => parseNoteText("沒有標題\n")).toThrow();
+  });
+});
+
+describe("daily-notes 收納區", () => {
+  const notes = loadDailyNotes();
+
+  it("parses every archived note, sorted newest first with unique dates", () => {
+    expect(notes.length).toBeGreaterThan(0);
+    const dates = notes.map((n) => n.date);
+    expect(new Set(dates).size).toBe(dates.length);
+    expect([...dates].sort().reverse()).toEqual(dates);
+    for (const note of notes) expect(note.rounds.length, note.date).toBe(5);
+  });
+
+  it("has every short link resolved (run scripts/resolve-streetview-links.mjs)", () => {
+    const resolved = streetViewLinks as Record<string, string>;
+    for (const note of notes) {
       for (const round of note.rounds) {
-        expect(round.score).toBeGreaterThanOrEqual(0);
-        expect(round.score).toBeLessThanOrEqual(5000);
+        for (const line of round.body.split("\n")) {
+          if (isMapsUrlLine(line) && line.includes("goo.gl")) {
+            expect(resolved[line.trim()], `${note.date} ${line}`).toBeDefined();
+          }
+        }
       }
     }
+  });
+
+  it("finds the score image next to the text", () => {
+    const first = notes.find((n) => n.date === "2026-12-19");
+    expect(first?.image).toBe("/daily-notes/2026-12/2026-12-19.jpg");
   });
 
   it("only stores resolved links that parse as street view", () => {
