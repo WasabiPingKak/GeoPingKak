@@ -112,9 +112,16 @@ export default function DailyNotesPage() {
       <JsonLd data={jsonLd} />
       <h1 className="text-3xl font-bold mb-4">每日挑戰心得</h1>
       <p className="text-zinc-300 leading-relaxed mb-8">
-        這裡記錄我玩 GeoGuessr 官方首頁每日挑戰的心得，每一回合看到了什麼線索、怎麼一步步縮小範圍。
-        <br />
-        當天的題目會先收起來，還沒玩的話建議玩完再回來看。
+        這裡記錄我玩 GeoGuessr{" "}
+        <a
+          href="https://www.geoguessr.com/daily-challenges/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-400 underline"
+        >
+          官方首頁每日挑戰
+        </a>
+        的心得
       </p>
       {DAILY_NOTES.map((note) => (
         <NoteCollapse
