@@ -118,7 +118,7 @@ GeoPingKak/
 │   │   │   ├── ChallengeDescription.tsx
 │   │   │   └── mapTitles.ts
 │   │   ├── daily-notes/
-│   │   │   ├── DateNav.tsx           # 頁面上方的日期導覽（依月份分組，點了跳到該篇並展開）
+│   │   │   ├── DateNav.tsx           # 日期導覽：寬螢幕固定在右側並標亮目前那篇，窄螢幕放上方
 │   │   │   ├── NoteBody.tsx          # 心得內文，自成一行的 Google 地圖網址轉成街景 iframe
 │   │   │   ├── NoteCollapse.tsx      # 收合外框（Client），依讀者當下日期決定防雷／展開，成績圖收合時也顯示
 │   │   │   ├── noteDates.ts          # 日期標題、錨點 id（#note-YYYY-MM-DD）、月份分組

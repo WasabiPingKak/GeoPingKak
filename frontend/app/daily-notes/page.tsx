@@ -116,34 +116,37 @@ export default function DailyNotesPage() {
   };
 
   return (
-    <div className="max-w-4xl">
-      <JsonLd data={jsonLd} />
-      <h1 className="text-3xl font-bold mb-4">每日挑戰心得</h1>
-      <p className="text-zinc-300 leading-relaxed mb-4">
-        這裡記錄我玩 GeoGuessr{" "}
-        <a
-          href="https://www.geoguessr.com/daily-challenges/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-blue-400 underline"
-        >
-          官方首頁每日挑戰
-        </a>
-        的心得
-      </p>
-      <DateNav dates={allDates} />
-      {notes.map((note) => (
-        <NoteCollapse
-          key={note.date}
-          date={note.date}
-          allDates={allDates}
-          title={noteTitle(note.date)}
-          total={note.rounds.reduce((sum, r) => sum + r.score, 0)}
-          preview={note.image && <NotePreview note={note} />}
-        >
-          <NoteContent note={note} />
-        </NoteCollapse>
-      ))}
+    <div className="flex gap-8">
+      <div className="max-w-4xl flex-1 min-w-0">
+        <JsonLd data={jsonLd} />
+        <h1 className="text-3xl font-bold mb-4">每日挑戰心得</h1>
+        <p className="text-zinc-300 leading-relaxed mb-4 xl:mb-8">
+          這裡記錄我玩 GeoGuessr{" "}
+          <a
+            href="https://www.geoguessr.com/daily-challenges/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-400 underline"
+          >
+            官方首頁每日挑戰
+          </a>
+          的心得
+        </p>
+        <DateNav dates={allDates} variant="top" />
+        {notes.map((note) => (
+          <NoteCollapse
+            key={note.date}
+            date={note.date}
+            allDates={allDates}
+            title={noteTitle(note.date)}
+            total={note.rounds.reduce((sum, r) => sum + r.score, 0)}
+            preview={note.image && <NotePreview note={note} />}
+          >
+            <NoteContent note={note} />
+          </NoteCollapse>
+        ))}
+      </div>
+      <DateNav dates={allDates} variant="side" />
     </div>
   );
 }
