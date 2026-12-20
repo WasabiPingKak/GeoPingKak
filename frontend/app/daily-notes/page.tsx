@@ -61,7 +61,7 @@ function NotePreview({ note }: { note: DailyNote }) {
       alt={`${note.date} 每日挑戰成績`}
       width={1080}
       height={1080}
-      className="w-full max-w-xs rounded-lg"
+      className="w-full max-w-sm rounded-lg"
     />
   );
 }
