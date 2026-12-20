@@ -21,7 +21,7 @@ async function resolve(shortUrl) {
     const next = res.headers.get("location");
     if (!next) break;
     url = new URL(next, url).toString();
-    if (url.includes("/maps/@")) return url;
+    if (/\/maps\/(place\/[^/]+\/)?@-?\d/.test(url)) return url;
   }
   throw new Error(`轉址後沒有拿到街景網址：${shortUrl} → ${url}`);
 }

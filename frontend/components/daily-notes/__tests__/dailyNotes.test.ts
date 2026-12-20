@@ -37,6 +37,14 @@ describe("parseStreetViewUrl", () => {
     });
   });
 
+  it("reads place-style links that point at a street view", () => {
+    const place =
+      "https://www.google.com/maps/place/Denkmal+MIG/@46.858855,74.9724189,382a,37.6y," +
+      "172.38h,98.17t/data=!3m7!1e1!3m5!1sL2LNn-z0THBMJ1Lyn0oo5Q!2e0!6shttps:%2F%2Fx" +
+      "!4m6!3m5!1s0x426f8f004af1b121:0x9e5994727e5761b4";
+    expect(parseStreetViewUrl(place)).toMatchObject({ panoId: "L2LNn-z0THBMJ1Lyn0oo5Q" });
+  });
+
   it("returns null for short links and non street view URLs", () => {
     expect(parseStreetViewUrl("https://maps.app.goo.gl/abc")).toBeNull();
     expect(parseStreetViewUrl("https://www.google.com/maps/@25.03,121.56,15z")).toBeNull();
@@ -95,14 +103,31 @@ describe("parseNoteText", () => {
   it("splits rounds, takes the last line as score and keeps the body lines", () => {
     const text = "1. 納米比亞\n開場\n看到皮卡\n2,843\n\n\n2. 法國\n路標\n" +
       "maps.app.goo.gl/abc123\n5000 \n";
-    expect(parseNoteText(text)).toEqual([
-      { country: "納米比亞", score: 2843, body: "開場\n看到皮卡" },
-      { country: "法國", score: 5000, body: "路標\nhttps://maps.app.goo.gl/abc123" },
-    ]);
+    expect(parseNoteText(text)).toEqual({
+      intro: "",
+      rounds: [
+        { country: "納米比亞", score: 2843, body: "開場\n看到皮卡" },
+        { country: "法國", score: 5000, body: "路標\nhttps://maps.app.goo.gl/abc123" },
+      ],
+      outro: "",
+    });
+  });
+
+  it("reads the intro before round 1 and the outro after the last score", () => {
+    const text = "今天很難\n\n1. 祕魯\n黑白方桿\n3322\n\n後來去查了\n結果還是金牌 22631\n";
+    expect(parseNoteText(text)).toEqual({
+      intro: "今天很難",
+      rounds: [{ country: "祕魯", score: 3322, body: "黑白方桿" }],
+      outro: "後來去查了\n結果還是金牌 22631",
+    });
+  });
+
+  it("does not allow text after the score in a middle round", () => {
+    expect(() => parseNoteText("1. 祕魯\n3322\n多出來\n2. 阿曼\n4998\n")).toThrow("第 1 回合");
   });
 
   it("does not treat a body line like '3. xxx' as a header out of order", () => {
-    const rounds = parseNoteText("1. 越南\n3. 這行是內文\n4962\n");
+    const { rounds } = parseNoteText("1. 越南\n3. 這行是內文\n4962\n");
     expect(rounds).toHaveLength(1);
     expect(rounds[0].body).toBe("3. 這行是內文");
   });

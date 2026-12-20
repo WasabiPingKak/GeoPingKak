@@ -1,7 +1,7 @@
 // 把 Google 地圖的街景網址轉成可以放進 iframe 的嵌入網址。
 //
 // 分享出來的完整網址長這樣：
-//   https://www.google.com/maps/@25.03,121.56,3a,75y,90.5h,95.3t/data=!3m7!1e1!3m5!1s<panoId>!2e0...
+//   https://www.google.com/maps/@25.03,121.56,3a,75y,90.5h,95.3t/data=!3m7!1e1!3m5!1s<panoId>...
 // 「a」「y」兩段是視角相關數值（實際網址常見 3a、12a、170a），h 是水平朝向，
 // t 是俯仰（90 為水平），data 裡 !1s 後面是街景全景圖 ID。
 // maps.app.goo.gl 短網址要先轉址才拿得到上面的資訊，瀏覽器端受跨網域限制做不到，
