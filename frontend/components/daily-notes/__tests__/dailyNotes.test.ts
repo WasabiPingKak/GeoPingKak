@@ -1,5 +1,10 @@
 import { decideDisplay, todayKeys } from "../spoiler";
-import { isMapsUrlLine, parseStreetViewUrl, toStreetViewEmbedUrl } from "../streetView";
+import {
+  fovToZoom,
+  isMapsUrlLine,
+  parseStreetViewUrl,
+  toStreetViewEmbedUrl,
+} from "../streetView";
 import { DAILY_NOTES } from "@/data/dailyNotes";
 import streetViewLinks from "@/data/streetViewLinks.json";
 
@@ -15,6 +20,7 @@ describe("parseStreetViewUrl", () => {
       lng: 1.4442,
       heading: 123.45,
       tilt: 95.5,
+      fov: 75,
     });
   });
 
@@ -26,6 +32,7 @@ describe("parseStreetViewUrl", () => {
       panoId: "-kTe7TdeEY9a4IeZELC_6Q",
       heading: 275.24,
       tilt: 95.64,
+      fov: 24.5,
     });
   });
 
@@ -39,7 +46,13 @@ describe("toStreetViewEmbedUrl", () => {
   it("builds a keyless embed URL with pitch relative to the horizon", () => {
     const url = toStreetViewEmbedUrl(parseStreetViewUrl(FULL_URL)!);
     expect(url).toContain("https://www.google.com/maps/embed?pb=");
-    expect(url).toContain("!1sAbC-123_xyz!2m2!1d43.6046!2d1.4442!3f123.45!4f5.5!");
+    expect(url).toContain("!1sAbC-123_xyz!2m2!1d43.6046!2d1.4442!3f123.45!4f5.5!5f0.74");
+  });
+
+  it("zooms in further when the shared link has a narrower field of view", () => {
+    expect(fovToZoom(75)).toBeCloseTo(0.744, 2);
+    expect(fovToZoom(24.5)).toBeGreaterThan(fovToZoom(48.9));
+    expect(fovToZoom(48.9)).toBeGreaterThan(fovToZoom(75));
   });
 });
 

@@ -39,7 +39,7 @@ function StreetViewEmbed({ url }: { url: string }) {
       <iframe
         src={toStreetViewEmbedUrl(pose)}
         title="Google 街景"
-        className="w-full aspect-video rounded-lg border border-zinc-700"
+        className="block w-full sm:w-1/2 aspect-video rounded-lg border border-zinc-700"
         loading="lazy"
         allowFullScreen
         referrerPolicy="no-referrer-when-downgrade"
