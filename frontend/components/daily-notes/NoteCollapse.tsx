@@ -47,7 +47,9 @@ export default function NoteCollapse({
       }}
       className="group bg-zinc-800 border border-zinc-700 rounded-lg shadow mb-6"
     >
+      {/* 整個 summary（圖片、標題）都可以點來展開或收合 */}
       <summary className="cursor-pointer select-none list-none p-5">
+        {preview && <div className="mb-4">{preview}</div>}
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-zinc-400 transition-transform group-open:rotate-90">▶</span>
           <h2 className="text-lg font-semibold text-white">{title}</h2>
@@ -64,7 +66,6 @@ export default function NoteCollapse({
             </span>
           )}
         </div>
-        {preview && <div className="mt-4">{preview}</div>}
         {!open && <p className="mt-3 text-sm text-zinc-400">點一下展開每一回合的心得</p>}
       </summary>
       <div className="px-5 pb-5">{children}</div>
