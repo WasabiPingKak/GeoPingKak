@@ -6,6 +6,7 @@ import {
   toStreetViewEmbedUrl,
 } from "../streetView";
 import { loadDailyNotes } from "../loadNotes";
+import { groupByMonth, monthLabel, noteAnchorId, noteShortLabel, noteTitle } from "../noteDates";
 import { parseNoteText } from "../parseNote";
 import streetViewLinks from "@/data/streetViewLinks.json";
 
@@ -172,5 +173,21 @@ describe("daily-notes 收納區", () => {
     for (const [short, full] of Object.entries(streetViewLinks as Record<string, string>)) {
       expect(parseStreetViewUrl(full), short).not.toBeNull();
     }
+  });
+});
+
+describe("noteDates", () => {
+  it("formats titles, short labels and anchors with the weekday", () => {
+    expect(noteTitle("2026-12-19")).toBe("2026/12/19（六）每日挑戰");
+    expect(noteShortLabel("2026-12-20")).toBe("12/20（日）");
+    expect(noteAnchorId("2026-12-20")).toBe("note-2026-12-20");
+    expect(monthLabel("2027-01")).toBe("2027 年 1 月");
+  });
+
+  it("groups dates by month keeping newest first", () => {
+    expect(groupByMonth(["2027-01-02", "2027-01-01", "2026-12-31"])).toEqual([
+      { month: "2027-01", dates: ["2027-01-02", "2027-01-01"] },
+      { month: "2026-12", dates: ["2026-12-31"] },
+    ]);
   });
 });

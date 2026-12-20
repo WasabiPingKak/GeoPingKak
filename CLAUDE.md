@@ -118,8 +118,10 @@ GeoPingKak/
 │   │   │   ├── ChallengeDescription.tsx
 │   │   │   └── mapTitles.ts
 │   │   ├── daily-notes/
+│   │   │   ├── DateNav.tsx           # 頁面上方的日期導覽（依月份分組，點了跳到該篇並展開）
 │   │   │   ├── NoteBody.tsx          # 心得內文，自成一行的 Google 地圖網址轉成街景 iframe
 │   │   │   ├── NoteCollapse.tsx      # 收合外框（Client），依讀者當下日期決定防雷／展開，成績圖收合時也顯示
+│   │   │   ├── noteDates.ts          # 日期標題、錨點 id（#note-YYYY-MM-DD）、月份分組
 │   │   │   ├── loadNotes.ts          # build 時讀根目錄 daily-notes/YYYY-MM/*.txt（伺服器端）
 │   │   │   ├── parseNote.ts          # 心得 txt → 回合資料（「1. 國家」標題、最後一行分數）
 │   │   │   ├── spoiler.ts            # 防雷規則：台灣或 UTC 還在當天就收合，最新已過的一篇展開

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import JsonLd from "@/components/shared/JsonLd";
 import NoteBody from "@/components/daily-notes/NoteBody";
+import DateNav from "@/components/daily-notes/DateNav";
 import NoteCollapse from "@/components/daily-notes/NoteCollapse";
+import { noteTitle } from "@/components/daily-notes/noteDates";
 import { loadDailyNotes } from "@/components/daily-notes/loadNotes";
 import type { DailyNote } from "@/components/daily-notes/parseNote";
 import { PAGE_DATES, toIsoDateTime } from "@/data/pageDates";
@@ -44,13 +46,6 @@ export const metadata: Metadata = {
   },
 };
 
-const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
-
-function formatTitle(date: string): string {
-  const [y, m, d] = date.split("-").map(Number);
-  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-  return `${y}/${m}/${d}（${weekday}）每日挑戰`;
-}
 
 // 成績圖只有距離跟分數，看不出國家，收合時也照樣顯示
 function NotePreview({ note }: { note: DailyNote }) {
@@ -124,7 +119,7 @@ export default function DailyNotesPage() {
     <div className="max-w-4xl">
       <JsonLd data={jsonLd} />
       <h1 className="text-3xl font-bold mb-4">每日挑戰心得</h1>
-      <p className="text-zinc-300 leading-relaxed mb-8">
+      <p className="text-zinc-300 leading-relaxed mb-4">
         這裡記錄我玩 GeoGuessr{" "}
         <a
           href="https://www.geoguessr.com/daily-challenges/"
@@ -136,12 +131,13 @@ export default function DailyNotesPage() {
         </a>
         的心得
       </p>
+      <DateNav dates={allDates} />
       {notes.map((note) => (
         <NoteCollapse
           key={note.date}
           date={note.date}
           allDates={allDates}
-          title={formatTitle(note.date)}
+          title={noteTitle(note.date)}
           total={note.rounds.reduce((sum, r) => sum + r.score, 0)}
           preview={note.image && <NotePreview note={note} />}
         >
