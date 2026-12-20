@@ -2,12 +2,9 @@
 
 import { clsx } from "clsx";
 import { useEffect, useState } from "react";
-import { groupByMonth, JUMP_EVENT, monthLabel, noteAnchorId, noteShortLabel } from "./noteDates";
+import MonthCalendar from "./MonthCalendar";
+import { datesWithin, jumpToNote, noteAnchorId, noteShortLabel } from "./noteDates";
 import { useChallengeToday } from "./useChallengeToday";
-
-function jumpTo(date: string) {
-  window.dispatchEvent(new CustomEvent(JUMP_EVENT, { detail: date }));
-}
 
 // 目前畫面上方正在看的是哪一篇，側邊導覽用來標亮
 function useActiveDate(dates: string[]): string | null {
@@ -36,29 +33,37 @@ function useActiveDate(dates: string[]): string | null {
   return active;
 }
 
-// 寬螢幕的日期導覽，固定在內容右側。點日期跳到那一篇並展開（當天的題目只跳過去，不自動展開）
-// 窄螢幕改用 FloatingCalendar
+// 寬螢幕的日期導覽，固定在內容右側：上面是月曆，下面列出最近一週的心得。
+// 點日期跳到那一篇並展開（當天的題目只跳過去，不自動展開）。窄螢幕改用 FloatingCalendar
 export default function DateNav({ dates }: { dates: string[] }) {
   const active = useActiveDate(dates);
   const today = useChallengeToday();
   if (dates.length === 0) return null;
+  // 伺服器端還不知道今天是哪天，先以最新一篇為準
+  const recent = datesWithin(dates, today ?? dates[0], 7);
 
   // 外層佔住版面寬度，內層用 fixed 不設 left，會停在原本的水平位置並跟著畫面
   return (
-    <aside className="hidden xl:block w-40 shrink-0">
+    <aside className="hidden xl:block w-56 shrink-0">
       <nav
         aria-label="依日期瀏覽"
-        className="fixed top-6 w-40 max-h-[calc(100vh-3rem)] overflow-y-auto sidebar-scroll"
+        className="fixed top-6 w-56 max-h-[calc(100vh-3rem)] overflow-y-auto sidebar-scroll"
       >
-        {groupByMonth(dates).map((group) => (
-          <div key={group.month} className="mb-4">
-            <div className="text-sm text-zinc-400 mb-2 px-3">{monthLabel(group.month)}</div>
+        <div className="bg-zinc-800 border border-zinc-700 rounded-lg p-3 mb-5">
+          <MonthCalendar dates={dates} onPick={jumpToNote} compact />
+        </div>
+        {recent.length > 0 && (
+          <div>
+            <div className="text-sm text-zinc-400 mb-2 px-3">最近一週</div>
             <ul className="space-y-1 border-l border-zinc-700">
-              {group.dates.map((date) => (
+              {recent.map((date) => (
                 <li key={date}>
                   <a
                     href={`#${noteAnchorId(date)}`}
-                    onClick={() => jumpTo(date)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      jumpToNote(date);
+                    }}
                     className={clsx(
                       "block -ml-px pl-3 py-1 text-sm border-l-2 rounded-r transition",
                       date === active ? "border-green-500 font-semibold" : "border-transparent",
@@ -76,7 +81,7 @@ export default function DateNav({ dates }: { dates: string[] }) {
               ))}
             </ul>
           </div>
-        ))}
+        )}
       </nav>
     </aside>
   );

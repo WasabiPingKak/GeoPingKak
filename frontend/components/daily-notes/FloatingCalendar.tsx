@@ -1,21 +1,12 @@
 "use client";
 
-import { clsx } from "clsx";
 import { useEffect, useState } from "react";
-import { jumpToNote, monthGrid, monthLabel, shiftMonth } from "./noteDates";
-import { useChallengeToday } from "./useChallengeToday";
-
-const WEEKDAY_HEADERS = ["日", "一", "二", "三", "四", "五", "六"];
+import MonthCalendar from "./MonthCalendar";
+import { jumpToNote } from "./noteDates";
 
 // 窄螢幕用的日期導覽：右下角的月曆按鈕，點開從下方出現月曆，點有心得的日子跳過去
 export default function FloatingCalendar({ dates }: { dates: string[] }) {
   const [open, setOpen] = useState(false);
-  // 預設顯示最新一篇所在的月份
-  const newestMonth = dates[0]?.slice(0, 7) ?? "";
-  const oldestMonth = dates[dates.length - 1]?.slice(0, 7) ?? "";
-  const [month, setMonth] = useState(newestMonth);
-  const today = useChallengeToday();
-  const noteDates = new Set(dates);
 
   useEffect(() => {
     if (!open) return;
@@ -65,56 +56,7 @@ export default function FloatingCalendar({ dates }: { dates: string[] }) {
               "border-zinc-700 rounded-t-2xl p-5 pb-8 shadow-2xl"
             }
           >
-            <div className="flex items-center justify-between mb-4">
-              <button
-                onClick={() => setMonth(shiftMonth(month, -1))}
-                disabled={month <= oldestMonth}
-                className="w-10 h-10 rounded-full hover:bg-zinc-700 disabled:opacity-30"
-                aria-label="上個月"
-              >
-                ◀
-              </button>
-              <span className="font-semibold">{monthLabel(month)}</span>
-              <button
-                onClick={() => setMonth(shiftMonth(month, 1))}
-                disabled={month >= newestMonth}
-                className="w-10 h-10 rounded-full hover:bg-zinc-700 disabled:opacity-30"
-                aria-label="下個月"
-              >
-                ▶
-              </button>
-            </div>
-
-            <div className="grid grid-cols-7 gap-1 text-center">
-              {WEEKDAY_HEADERS.map((w) => (
-                <div key={w} className="text-xs text-zinc-500 pb-1">
-                  {w}
-                </div>
-              ))}
-              {monthGrid(month).map((day, i) => {
-                if (day === null) return <div key={`blank-${i}`} />;
-                const date = `${month}-${String(day).padStart(2, "0")}`;
-                const hasNote = noteDates.has(date);
-                return (
-                  <button
-                    key={date}
-                    onClick={() => pick(date)}
-                    disabled={!hasNote}
-                    className={clsx(
-                      "h-10 rounded-lg text-sm",
-                      date === today && "ring-1 ring-amber-600",
-                      hasNote
-                        ? date === today
-                          ? "bg-amber-900/70 text-amber-100 font-semibold"
-                          : "bg-zinc-700 text-white font-semibold hover:bg-zinc-600"
-                        : "text-zinc-600"
-                    )}
-                  >
-                    {day}
-                  </button>
-                );
-              })}
-            </div>
+            <MonthCalendar dates={dates} onPick={pick} />
 
             <p className="mt-4 text-xs text-zinc-400">
               亮起來的日子有心得，點一下就會跳過去

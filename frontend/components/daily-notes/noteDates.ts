@@ -24,18 +24,6 @@ export function noteAnchorId(date: string): string {
   return `note-${date}`;
 }
 
-/** 依月份分組，保留傳入的順序（新到舊） */
-export function groupByMonth(dates: string[]): { month: string; dates: string[] }[] {
-  const groups: { month: string; dates: string[] }[] = [];
-  for (const date of dates) {
-    const month = date.slice(0, 7);
-    const last = groups[groups.length - 1];
-    if (last?.month === month) last.dates.push(date);
-    else groups.push({ month, dates: [date] });
-  }
-  return groups;
-}
-
 /** 2026-12 → 2026 年 12 月 */
 export function monthLabel(month: string): string {
   const [y, m] = month.split("-").map(Number);
@@ -69,4 +57,16 @@ export function jumpToNote(date: string) {
   const id = noteAnchorId(date);
   document.getElementById(id)?.scrollIntoView({ block: "start" });
   history.replaceState(null, "", `#${id}`);
+}
+
+/** YYYY-MM-DD 往前或往後 n 天 */
+export function shiftDate(date: string, n: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** 以 reference 為最後一天，往前共 days 天內的日期（保留傳入順序） */
+export function datesWithin(dates: string[], reference: string, days: number): string[] {
+  const from = shiftDate(reference, -(days - 1));
+  return dates.filter((d) => d >= from && d <= reference);
 }

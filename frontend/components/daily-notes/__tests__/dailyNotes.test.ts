@@ -7,7 +7,7 @@ import {
 } from "../streetView";
 import { loadDailyNotes } from "../loadNotes";
 import {
-  groupByMonth,
+  datesWithin,
   monthGrid,
   monthLabel,
   noteAnchorId,
@@ -198,13 +198,6 @@ describe("noteDates", () => {
     expect(monthLabel("2027-01")).toBe("2027 年 1 月");
   });
 
-  it("groups dates by month keeping newest first", () => {
-    expect(groupByMonth(["2027-01-02", "2027-01-01", "2026-12-31"])).toEqual([
-      { month: "2027-01", dates: ["2027-01-02", "2027-01-01"] },
-      { month: "2026-12", dates: ["2026-12-31"] },
-    ]);
-  });
-
   it("builds a Sunday-first month grid", () => {
     // 2026-12-01 是星期二，前面補兩格
     const grid = monthGrid("2026-12");
@@ -216,5 +209,11 @@ describe("noteDates", () => {
   it("shifts months across year boundaries", () => {
     expect(shiftMonth("2026-12", 1)).toBe("2027-01");
     expect(shiftMonth("2027-01", -1)).toBe("2026-12");
+  });
+
+  it("keeps only notes within the last 7 days including the reference day", () => {
+    const dates = ["2026-12-20", "2026-12-14", "2026-12-13", "2026-11-30"];
+    expect(datesWithin(dates, "2026-12-20", 7)).toEqual(["2026-12-20", "2026-12-14"]);
+    expect(datesWithin(dates, "2027-01-02", 7)).toEqual([]);
   });
 });
