@@ -3,6 +3,7 @@
 import { clsx } from "clsx";
 import { useEffect, useState } from "react";
 import { groupByMonth, JUMP_EVENT, monthLabel, noteAnchorId, noteShortLabel } from "./noteDates";
+import { useChallengeToday } from "./useChallengeToday";
 
 type DateNavProps = {
   dates: string[];
@@ -45,6 +46,7 @@ function useActiveDate(dates: string[], enabled: boolean): string | null {
 // 點日期跳到那一篇並展開（當天的題目只跳過去，不自動展開）
 export default function DateNav({ dates, variant }: DateNavProps) {
   const active = useActiveDate(dates, variant === "side");
+  const today = useChallengeToday();
   if (dates.length === 0) return null;
 
   if (variant === "top") {
@@ -58,10 +60,12 @@ export default function DateNav({ dates, variant }: DateNavProps) {
                 key={date}
                 href={`#${noteAnchorId(date)}`}
                 onClick={() => jumpTo(date)}
-                className={
-                  "text-sm px-3 py-1 rounded-full bg-zinc-800 border border-zinc-700 " +
-                  "hover:bg-zinc-700 transition"
-                }
+                className={clsx(
+                  "text-sm px-3 py-1 rounded-full border transition",
+                  date === today
+                    ? "bg-amber-950/60 border-amber-700 text-amber-200 hover:bg-amber-900/60"
+                    : "bg-zinc-800 border-zinc-700 hover:bg-zinc-700"
+                )}
               >
                 {noteShortLabel(date)}
               </a>
@@ -89,10 +93,14 @@ export default function DateNav({ dates, variant }: DateNavProps) {
                     href={`#${noteAnchorId(date)}`}
                     onClick={() => jumpTo(date)}
                     className={clsx(
-                      "block -ml-px pl-3 py-1 text-sm border-l-2 transition",
-                      date === active
-                        ? "border-green-500 text-white font-semibold"
-                        : "border-transparent text-zinc-400 hover:text-white"
+                      "block -ml-px pl-3 py-1 text-sm border-l-2 rounded-r transition",
+                      date === active ? "border-green-500 font-semibold" : "border-transparent",
+                      // 今天的題目用不同底色，跟卡片一致
+                      date === today
+                        ? "bg-amber-950/60 text-amber-200"
+                        : date === active
+                          ? "text-white"
+                          : "text-zinc-400 hover:text-white"
                     )}
                   >
                     {noteShortLabel(date)}

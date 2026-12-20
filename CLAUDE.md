@@ -124,7 +124,8 @@ GeoPingKak/
 │   │   │   ├── noteDates.ts          # 日期標題、錨點 id（#note-YYYY-MM-DD）、月份分組
 │   │   │   ├── loadNotes.ts          # build 時讀根目錄 daily-notes/YYYY-MM/*.txt（伺服器端）
 │   │   │   ├── parseNote.ts          # 心得 txt → 回合資料（「1. 國家」標題、最後一行分數）
-│   │   │   ├── spoiler.ts            # 防雷規則：台灣或 UTC 還在當天就收合，最新已過的一篇展開
+│   │   │   ├── spoiler.ts            # 防雷規則：官方 UTC 午夜（台灣 8 點）換題，當天收合，最新已過的一篇展開
+│   │   │   ├── useChallengeToday.ts  # 目前進行中的官方挑戰日期（Client hook，每分鐘更新）
 │   │   │   └── streetView.ts         # 街景網址 → 免金鑰嵌入網址
 │   │   ├── quick-reference/
 │   │   │   ├── FullBleedMapFrame.tsx # 大地圖外框，撐滿主內容區（jp、tw 共用）

@@ -1,4 +1,4 @@
-import { decideDisplay, todayKeys } from "../spoiler";
+import { challengeDateOf, decideDisplay } from "../spoiler";
 import {
   fovToZoom,
   isMapsUrlLine,
@@ -76,27 +76,33 @@ describe("isMapsUrlLine", () => {
 });
 
 describe("decideDisplay", () => {
-  // 台灣 12/21 早上 9 點 = UTC 12/21 01:00
+  // 台灣 12/21 早上 9 點 = UTC 12/21 01:00，官方已換成 12/21 的題目
   const morning = new Date("2026-12-21T01:00:00Z");
-  // 台灣 12/21 早上 7 點 = UTC 12/20 23:00，UTC 還在前一天
+  // 台灣 12/21 早上 7 點 = UTC 12/20 23:00，官方還是 12/20 的題目
   const earlyMorning = new Date("2026-12-20T23:00:00Z");
+
+  it("uses the UTC date because the official challenge resets at midnight UTC", () => {
+    expect(challengeDateOf(morning)).toBe("2026-12-21");
+    expect(challengeDateOf(earlyMorning)).toBe("2026-12-20");
+  });
 
   it("hides today's note, opens the latest past one and collapses the rest", () => {
     const dates = ["2026-12-21", "2026-12-20", "2026-12-19"];
-    expect(decideDisplay(dates, todayKeys(morning))).toEqual(["spoiler", "open", "collapsed"]);
-  });
-
-  it("opens the newest note once its day is over", () => {
-    const dates = ["2026-12-20", "2026-12-19"];
-    expect(decideDisplay(dates, todayKeys(morning))).toEqual(["open", "collapsed"]);
-  });
-
-  it("keeps a note hidden while either Taiwan or UTC is still on its day", () => {
-    expect(todayKeys(earlyMorning)).toEqual(["2026-12-21", "2026-12-20"]);
-    expect(decideDisplay(["2026-12-20", "2026-12-19"], todayKeys(earlyMorning))).toEqual([
+    expect(decideDisplay(dates, challengeDateOf(morning))).toEqual([
       "spoiler",
       "open",
+      "collapsed",
     ]);
+  });
+
+  it("opens the newest note once its challenge day is over", () => {
+    const dates = ["2026-12-20", "2026-12-19"];
+    expect(decideDisplay(dates, challengeDateOf(morning))).toEqual(["open", "collapsed"]);
+  });
+
+  it("keeps a note hidden before 8 a.m. Taiwan time on the next day", () => {
+    const dates = ["2026-12-20", "2026-12-19"];
+    expect(decideDisplay(dates, challengeDateOf(earlyMorning))).toEqual(["spoiler", "open"]);
   });
 });
 

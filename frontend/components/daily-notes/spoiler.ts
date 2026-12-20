@@ -4,28 +4,21 @@
 // - 其餘裡面最新的一篇直接展開
 // - 更舊的全部收合
 //
-// 「今天」同時看台灣時間跟 UTC：GeoGuessr 官方每日挑戰的換日時間跟台灣不同，
-// 兩邊只要有一邊還是當天就算還在進行中，寧可多藏幾小時。
+// GeoGuessr 官方每日挑戰在 UTC 午夜（台灣早上 8 點）換新題目，
+// 所以「今天的題目」看 UTC 日期，台灣凌晨到早上 8 點之間還算前一天。
 
 export type NoteDisplay = "spoiler" | "open" | "collapsed";
 
-export function todayKeys(now: Date): string[] {
-  const taipei = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Taipei",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
-  const utc = now.toISOString().slice(0, 10);
-  return [taipei, utc];
+/** 現在正在進行的官方每日挑戰日期（YYYY-MM-DD，UTC） */
+export function challengeDateOf(now: Date): string {
+  return now.toISOString().slice(0, 10);
 }
 
-/** dates 需由新到舊排序，today 為 todayKeys() 的結果 */
-export function decideDisplay(dates: string[], today: string[]): NoteDisplay[] {
-  const earliestToday = [...today].sort()[0];
+/** dates 需由新到舊排序，today 為 challengeDateOf() 的結果 */
+export function decideDisplay(dates: string[], today: string): NoteDisplay[] {
   let openAssigned = false;
   return dates.map((date) => {
-    if (date >= earliestToday) return "spoiler";
+    if (date >= today) return "spoiler";
     if (!openAssigned) {
       openAssigned = true;
       return "open";

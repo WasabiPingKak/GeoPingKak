@@ -1,8 +1,10 @@
 "use client";
 
+import { clsx } from "clsx";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { JUMP_EVENT, noteAnchorId } from "./noteDates";
-import { decideDisplay, todayKeys } from "./spoiler";
+import { decideDisplay } from "./spoiler";
+import { useChallengeToday } from "./useChallengeToday";
 
 type NoteCollapseProps = {
   /** 這篇的挑戰日期 */
@@ -15,12 +17,6 @@ type NoteCollapseProps = {
   preview?: ReactNode;
   children: ReactNode;
 };
-
-const noopSubscribe = () => () => {};
-// 回傳字串讓 React 能比對快照是否相同（陣列每次都是新的參照）
-const getTodaySnapshot = () => todayKeys(new Date()).join(",");
-// 伺服器端不知道讀者的「今天」是哪天，產生的 HTML 一律收合最保險
-const getServerSnapshot = () => null;
 
 const subscribeHash = (onChange: () => void) => {
   window.addEventListener("hashchange", onChange);
@@ -37,7 +33,7 @@ export default function NoteCollapse({
   preview,
   children,
 }: NoteCollapseProps) {
-  const today = useSyncExternalStore(noopSubscribe, getTodaySnapshot, getServerSnapshot);
+  const today = useChallengeToday();
   // 讀者自己點開或收起之後，以讀者的選擇為準
   const [userOpen, setUserOpen] = useState<boolean | null>(null);
 
@@ -45,7 +41,7 @@ export default function NoteCollapse({
   const anchorId = noteAnchorId(date);
 
   const display = today
-    ? decideDisplay(allDates, today.split(","))[allDates.indexOf(date)]
+    ? decideDisplay(allDates, today)[allDates.indexOf(date)]
     : "collapsed";
   // 網址帶著這篇的錨點（從分享連結進來）時直接展開，當天的題目除外
   const isTarget = hash === `#${anchorId}` && display !== "spoiler";
@@ -68,7 +64,11 @@ export default function NoteCollapse({
         const nowOpen = e.currentTarget.open;
         if (nowOpen !== open) setUserOpen(nowOpen);
       }}
-      className="group scroll-mt-4 bg-zinc-800 border border-zinc-700 rounded-lg shadow mb-6"
+      className={clsx(
+        "group scroll-mt-4 border rounded-lg shadow mb-6",
+        // 今天的題目用不同底色，一眼就知道還在進行中
+        display === "spoiler" ? "bg-amber-950/40 border-amber-800" : "bg-zinc-800 border-zinc-700"
+      )}
     >
       {/* 整個 summary（圖片、標題）都可以點來展開或收合 */}
       <summary className="cursor-pointer select-none list-none p-5">
