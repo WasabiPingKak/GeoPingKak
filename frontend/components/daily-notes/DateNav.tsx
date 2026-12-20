@@ -5,21 +5,14 @@ import { useEffect, useState } from "react";
 import { groupByMonth, JUMP_EVENT, monthLabel, noteAnchorId, noteShortLabel } from "./noteDates";
 import { useChallengeToday } from "./useChallengeToday";
 
-type DateNavProps = {
-  dates: string[];
-  /** side：寬螢幕固定在內容右側；top：窄螢幕放在內容上方 */
-  variant: "side" | "top";
-};
-
 function jumpTo(date: string) {
   window.dispatchEvent(new CustomEvent(JUMP_EVENT, { detail: date }));
 }
 
 // 目前畫面上方正在看的是哪一篇，側邊導覽用來標亮
-function useActiveDate(dates: string[], enabled: boolean): string | null {
+function useActiveDate(dates: string[]): string | null {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
-    if (!enabled) return;
     const visible = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -39,42 +32,16 @@ function useActiveDate(dates: string[], enabled: boolean): string | null {
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
-  }, [dates, enabled]);
+  }, [dates]);
   return active;
 }
 
-// 點日期跳到那一篇並展開（當天的題目只跳過去，不自動展開）
-export default function DateNav({ dates, variant }: DateNavProps) {
-  const active = useActiveDate(dates, variant === "side");
+// 寬螢幕的日期導覽，固定在內容右側。點日期跳到那一篇並展開（當天的題目只跳過去，不自動展開）
+// 窄螢幕改用 FloatingCalendar
+export default function DateNav({ dates }: { dates: string[] }) {
+  const active = useActiveDate(dates);
   const today = useChallengeToday();
   if (dates.length === 0) return null;
-
-  if (variant === "top") {
-    return (
-      <nav aria-label="依日期瀏覽" className="xl:hidden mb-8 space-y-3">
-        {groupByMonth(dates).map((group) => (
-          <div key={group.month} className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-zinc-400 mr-1">{monthLabel(group.month)}</span>
-            {group.dates.map((date) => (
-              <a
-                key={date}
-                href={`#${noteAnchorId(date)}`}
-                onClick={() => jumpTo(date)}
-                className={clsx(
-                  "text-sm px-3 py-1 rounded-full border transition",
-                  date === today
-                    ? "bg-amber-950/60 border-amber-700 text-amber-200 hover:bg-amber-900/60"
-                    : "bg-zinc-800 border-zinc-700 hover:bg-zinc-700"
-                )}
-              >
-                {noteShortLabel(date)}
-              </a>
-            ))}
-          </div>
-        ))}
-      </nav>
-    );
-  }
 
   // 外層佔住版面寬度，內層用 fixed 不設 left，會停在原本的水平位置並跟著畫面
   return (

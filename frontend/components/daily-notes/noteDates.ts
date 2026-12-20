@@ -44,3 +44,29 @@ export function monthLabel(month: string): string {
 
 /** 日期導覽點下去時通知對應的心得展開 */
 export const JUMP_EVENT = "daily-notes:jump";
+
+/** 月曆格子：前面補 null 讓 1 號落在正確的星期（星期日開頭） */
+export function monthGrid(month: string): (number | null)[] {
+  const [y, m] = month.split("-").map(Number);
+  const firstWeekday = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return [
+    ...Array<null>(firstWeekday).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+}
+
+/** 2026-12 往前或往後 n 個月 */
+export function shiftMonth(month: string, n: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+/** 跳到某一篇：通知它展開、捲過去，網址換成該篇的錨點方便分享 */
+export function jumpToNote(date: string) {
+  window.dispatchEvent(new CustomEvent(JUMP_EVENT, { detail: date }));
+  const id = noteAnchorId(date);
+  document.getElementById(id)?.scrollIntoView({ block: "start" });
+  history.replaceState(null, "", `#${id}`);
+}

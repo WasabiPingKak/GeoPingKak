@@ -6,7 +6,15 @@ import {
   toStreetViewEmbedUrl,
 } from "../streetView";
 import { loadDailyNotes } from "../loadNotes";
-import { groupByMonth, monthLabel, noteAnchorId, noteShortLabel, noteTitle } from "../noteDates";
+import {
+  groupByMonth,
+  monthGrid,
+  monthLabel,
+  noteAnchorId,
+  noteShortLabel,
+  noteTitle,
+  shiftMonth,
+} from "../noteDates";
 import { parseNoteText } from "../parseNote";
 import streetViewLinks from "@/data/streetViewLinks.json";
 
@@ -195,5 +203,18 @@ describe("noteDates", () => {
       { month: "2027-01", dates: ["2027-01-02", "2027-01-01"] },
       { month: "2026-12", dates: ["2026-12-31"] },
     ]);
+  });
+
+  it("builds a Sunday-first month grid", () => {
+    // 2026-12-01 是星期二，前面補兩格
+    const grid = monthGrid("2026-12");
+    expect(grid.slice(0, 3)).toEqual([null, null, 1]);
+    expect(grid.filter((d) => d !== null)).toHaveLength(31);
+    expect(monthGrid("2028-02").filter((d) => d !== null)).toHaveLength(29);
+  });
+
+  it("shifts months across year boundaries", () => {
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+    expect(shiftMonth("2027-01", -1)).toBe("2026-12");
   });
 });

@@ -3,6 +3,7 @@ import Image from "next/image";
 import JsonLd from "@/components/shared/JsonLd";
 import NoteBody from "@/components/daily-notes/NoteBody";
 import DateNav from "@/components/daily-notes/DateNav";
+import FloatingCalendar from "@/components/daily-notes/FloatingCalendar";
 import NoteCollapse from "@/components/daily-notes/NoteCollapse";
 import { noteTitle } from "@/components/daily-notes/noteDates";
 import { loadDailyNotes } from "@/components/daily-notes/loadNotes";
@@ -120,7 +121,7 @@ export default function DailyNotesPage() {
       <div className="max-w-4xl flex-1 min-w-0">
         <JsonLd data={jsonLd} />
         <h1 className="text-3xl font-bold mb-4">每日挑戰心得</h1>
-        <p className="text-zinc-300 leading-relaxed mb-4 xl:mb-8">
+        <p className="text-zinc-300 leading-relaxed mb-8">
           這裡記錄我玩 GeoGuessr{" "}
           <a
             href="https://www.geoguessr.com/daily-challenges/"
@@ -132,7 +133,7 @@ export default function DailyNotesPage() {
           </a>
           的心得
         </p>
-        <DateNav dates={allDates} variant="top" />
+        <FloatingCalendar dates={allDates} />
         {notes.map((note) => (
           <NoteCollapse
             key={note.date}
@@ -146,7 +147,7 @@ export default function DailyNotesPage() {
           </NoteCollapse>
         ))}
       </div>
-      <DateNav dates={allDates} variant="side" />
+      <DateNav dates={allDates} />
     </div>
   );
 }
