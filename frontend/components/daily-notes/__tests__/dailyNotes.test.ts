@@ -1,4 +1,4 @@
-import { decideDisplay, todayKeys } from "../spoiler";
+import { challengeDateOf, decideDisplay } from "../spoiler";
 import {
   fovToZoom,
   isMapsUrlLine,
@@ -6,6 +6,15 @@ import {
   toStreetViewEmbedUrl,
 } from "../streetView";
 import { loadDailyNotes } from "../loadNotes";
+import {
+  datesWithin,
+  monthGrid,
+  monthLabel,
+  noteAnchorId,
+  noteShortLabel,
+  noteTitle,
+  shiftMonth,
+} from "../noteDates";
 import { parseNoteText } from "../parseNote";
 import streetViewLinks from "@/data/streetViewLinks.json";
 
@@ -75,27 +84,33 @@ describe("isMapsUrlLine", () => {
 });
 
 describe("decideDisplay", () => {
-  // 台灣 12/21 早上 9 點 = UTC 12/21 01:00
+  // 台灣 12/21 早上 9 點 = UTC 12/21 01:00，官方已換成 12/21 的題目
   const morning = new Date("2026-12-21T01:00:00Z");
-  // 台灣 12/21 早上 7 點 = UTC 12/20 23:00，UTC 還在前一天
+  // 台灣 12/21 早上 7 點 = UTC 12/20 23:00，官方還是 12/20 的題目
   const earlyMorning = new Date("2026-12-20T23:00:00Z");
+
+  it("uses the UTC date because the official challenge resets at midnight UTC", () => {
+    expect(challengeDateOf(morning)).toBe("2026-12-21");
+    expect(challengeDateOf(earlyMorning)).toBe("2026-12-20");
+  });
 
   it("hides today's note, opens the latest past one and collapses the rest", () => {
     const dates = ["2026-12-21", "2026-12-20", "2026-12-19"];
-    expect(decideDisplay(dates, todayKeys(morning))).toEqual(["spoiler", "open", "collapsed"]);
-  });
-
-  it("opens the newest note once its day is over", () => {
-    const dates = ["2026-12-20", "2026-12-19"];
-    expect(decideDisplay(dates, todayKeys(morning))).toEqual(["open", "collapsed"]);
-  });
-
-  it("keeps a note hidden while either Taiwan or UTC is still on its day", () => {
-    expect(todayKeys(earlyMorning)).toEqual(["2026-12-21", "2026-12-20"]);
-    expect(decideDisplay(["2026-12-20", "2026-12-19"], todayKeys(earlyMorning))).toEqual([
+    expect(decideDisplay(dates, challengeDateOf(morning))).toEqual([
       "spoiler",
       "open",
+      "collapsed",
     ]);
+  });
+
+  it("opens the newest note once its challenge day is over", () => {
+    const dates = ["2026-12-20", "2026-12-19"];
+    expect(decideDisplay(dates, challengeDateOf(morning))).toEqual(["open", "collapsed"]);
+  });
+
+  it("keeps a note hidden before 8 a.m. Taiwan time on the next day", () => {
+    const dates = ["2026-12-20", "2026-12-19"];
+    expect(decideDisplay(dates, challengeDateOf(earlyMorning))).toEqual(["spoiler", "open"]);
   });
 });
 
@@ -172,5 +187,33 @@ describe("daily-notes 收納區", () => {
     for (const [short, full] of Object.entries(streetViewLinks as Record<string, string>)) {
       expect(parseStreetViewUrl(full), short).not.toBeNull();
     }
+  });
+});
+
+describe("noteDates", () => {
+  it("formats titles, short labels and anchors with the weekday", () => {
+    expect(noteTitle("2026-12-19")).toBe("2026/12/19（六）每日挑戰");
+    expect(noteShortLabel("2026-12-20")).toBe("12/20（日）");
+    expect(noteAnchorId("2026-12-20")).toBe("note-2026-12-20");
+    expect(monthLabel("2027-01")).toBe("2027 年 1 月");
+  });
+
+  it("builds a Sunday-first month grid", () => {
+    // 2026-12-01 是星期二，前面補兩格
+    const grid = monthGrid("2026-12");
+    expect(grid.slice(0, 3)).toEqual([null, null, 1]);
+    expect(grid.filter((d) => d !== null)).toHaveLength(31);
+    expect(monthGrid("2028-02").filter((d) => d !== null)).toHaveLength(29);
+  });
+
+  it("shifts months across year boundaries", () => {
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+    expect(shiftMonth("2027-01", -1)).toBe("2026-12");
+  });
+
+  it("keeps only notes within the last 7 days including the reference day", () => {
+    const dates = ["2026-12-20", "2026-12-14", "2026-12-13", "2026-11-30"];
+    expect(datesWithin(dates, "2026-12-20", 7)).toEqual(["2026-12-20", "2026-12-14"]);
+    expect(datesWithin(dates, "2027-01-02", 7)).toEqual([]);
   });
 });
