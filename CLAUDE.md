@@ -62,6 +62,8 @@ GeoPingKak/
 │   │   │   ├── page.tsx
 │   │   │   ├── client.tsx
 │   │   │   └── metadata.ts
+│   │   ├── daily-notes/
+│   │   │   └── page.tsx              # GeoGuessr 官方每日挑戰心得（當天收合防雷、街景嵌入）
 │   │   ├── glossary/
 │   │   │   ├── page.tsx
 │   │   │   ├── client.tsx
@@ -115,6 +117,11 @@ GeoPingKak/
 │   │   │   ├── CasualGuessrPromo.tsx # CasualGuessr 導流卡
 │   │   │   ├── ChallengeDescription.tsx
 │   │   │   └── mapTitles.ts
+│   │   ├── daily-notes/
+│   │   │   ├── NoteBody.tsx          # 心得內文，自成一行的 Google 地圖網址轉成街景 iframe
+│   │   │   ├── NoteCollapse.tsx      # 收合外框（Client），依讀者當下日期決定防雷／展開
+│   │   │   ├── spoiler.ts            # 防雷規則：台灣或 UTC 還在當天就收合，最新已過的一篇展開
+│   │   │   └── streetView.ts         # 街景網址 → 免金鑰嵌入網址
 │   │   ├── quick-reference/
 │   │   │   ├── FullBleedMapFrame.tsx # 大地圖外框，撐滿主內容區（jp、tw 共用）
 │   │   │   ├── jp/
@@ -168,6 +175,8 @@ GeoPingKak/
 │   │
 │   ├── data/
 │   │   ├── casualguessr.ts           # CasualGuessr 導流網址（一律連到站，不直接開局）
+│   │   ├── dailyNotes.ts             # 每日挑戰心得內容（新的加在最前面，步驟見檔頭註解）
+│   │   ├── streetViewLinks.json      # 短網址 → 完整街景網址，由 scripts/resolve-streetview-links.mjs 產生
 │   │   ├── glossary.ts               # 名詞解釋資料
 │   │   └── pageDates.ts              # 各頁發佈日與更新日（metadata、sitemap、JSON-LD 共用）
 │   │
@@ -182,6 +191,7 @@ GeoPingKak/
 │   ├── scripts/
 │   │   ├── lib/svg-map.mjs           # 產生 SVG 地圖的共用工具（弧線投影簡化、路徑壓縮、標籤位置）
 │   │   ├── generate-jp-region-map.mjs # 產生日本地圖 SVG 資料（node scripts/generate-jp-region-map.mjs）
+│   │   ├── resolve-streetview-links.mjs # 解析心得裡的 maps.app.goo.gl 短網址（node scripts/resolve-streetview-links.mjs）
 │   │   ├── build-ntpc-lamp-stats.mjs # 新北市路燈 CSV → data/ntpc-lamp-stats.json（CSV 不進 repo，路徑當參數傳）
 │   │   ├── generate-ntpc-lamp-map.mjs # 產生新北市路燈地圖 SVG 資料（node scripts/generate-ntpc-lamp-map.mjs）
 │   │   └── data/
@@ -192,6 +202,7 @@ GeoPingKak/
 │   ├── public/
 │   │   ├── logo.png                  # 網站 Logo（用於側邊欄）
 │   │   ├── quick-reference/jp/japan-regions-area-codes.png # 日本地圖完整解析度下載檔
+│   │   ├── daily-notes/              # 每日挑戰心得的成績圖（<日期>.jpg）
 │   │   ├── og-image.png              # Open Graph 預覽圖
 │   │   └── data/
 │   │       └── countries.json

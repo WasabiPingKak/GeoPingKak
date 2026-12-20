@@ -8,6 +8,7 @@ import { clsx } from "clsx";
 const navItems = [
   { href: "/", label: "首頁" },
   { href: "/daily-challenge", label: "每日題目" },
+  { href: "/daily-notes", label: "每日挑戰心得" },
   { href: "/special-maps", label: "特殊主題地圖" },
   { divider: true },
   { href: "/recommend_settings", label: "推薦設定" },
