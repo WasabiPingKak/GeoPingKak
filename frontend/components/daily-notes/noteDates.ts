@@ -55,7 +55,11 @@ export function shiftMonth(month: string, n: number): string {
 export function jumpToNote(date: string) {
   window.dispatchEvent(new CustomEvent(JUMP_EVENT, { detail: date }));
   const id = noteAnchorId(date);
-  document.getElementById(id)?.scrollIntoView({ block: "start" });
+  // 平滑捲過去。使用者在系統設定裡關閉動畫的話就直接跳
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  document
+    .getElementById(id)
+    ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   history.replaceState(null, "", `#${id}`);
 }
 
