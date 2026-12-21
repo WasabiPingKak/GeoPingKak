@@ -17,6 +17,9 @@ import {
 } from "../noteDates";
 import { parseNoteText } from "../parseNote";
 import streetViewLinks from "@/data/streetViewLinks.json";
+import { spaceCjkLine, spaceCjkText } from "../../../scripts/lib/cjk-spacing.mjs";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 
 const FULL_URL =
   "https://www.google.com/maps/@43.6046,1.4442,3a,75y,123.45h,95.5t/data=" +
@@ -154,7 +157,42 @@ describe("parseNoteText", () => {
   });
 });
 
+describe("spaceCjkLine", () => {
+  it("adds spaces between Chinese and letters, digits or brackets", () => {
+    expect(spaceCjkLine("找了很久才找到R334")).toBe("找了很久才找到 R334");
+    expect(spaceCjkLine("剛好9公里")).toBe("剛好 9 公里");
+    expect(spaceCjkLine("看到Ž字母與Ų")).toBe("看到 Ž 字母與 Ų");
+    expect(spaceCjkLine("城市г.Белогорск附近")).toBe("城市 г.Белогорск 附近");
+    expect(spaceCjkLine("烏斯懷亞(Ushuaia)北邊")).toBe("烏斯懷亞 (Ushuaia) 北邊");
+    expect(spaceCjkLine("剩下50%的時間")).toBe("剩下 50% 的時間");
+  });
+
+  it("leaves punctuation, existing spaces and URLs alone", () => {
+    expect(spaceCjkLine("有點太多愛爾蘭了?")).toBe("有點太多愛爾蘭了?");
+    expect(spaceCjkLine("「R334」，對吧")).toBe("「R334」，對吧");
+    expect(spaceCjkLine("1. 土耳其")).toBe("1. 土耳其");
+    const url = "https://maps.app.goo.gl/YkPLiZjc6UR5UQKt5";
+    expect(spaceCjkLine(url)).toBe(url);
+    expect(spaceCjkLine(`看這裡${url}很清楚`)).toBe(`看這裡 ${url} 很清楚`);
+  });
+});
+
 describe("daily-notes 收納區", () => {
+  it("has spaces between Chinese and other characters (run scripts/space-daily-notes.mjs)", () => {
+    const root = path.resolve(__dirname, "../../../../daily-notes");
+    const months = readdirSync(root).filter((m) => /^\d{4}-\d{2}$/.test(m));
+    for (const month of months) {
+      for (const file of readdirSync(path.join(root, month))) {
+        if (!file.endsWith(".txt")) continue;
+        const text = readFileSync(path.join(root, month, file), "utf8");
+        const lines = text.split("\n");
+        spaceCjkText(text)
+          .split("\n")
+          .forEach((fixed, i) => expect(lines[i], `${month}/${file} 第 ${i + 1} 行`).toBe(fixed));
+      }
+    }
+  });
+
   const notes = loadDailyNotes();
 
   it("parses every archived note, sorted newest first with unique dates", () => {
