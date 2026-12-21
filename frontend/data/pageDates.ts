@@ -6,7 +6,7 @@ export const PAGE_DATES = {
   "/about": { published: "2026-03-25", modified: "2026-03-25" },
   "/community-maps": { published: "2025-09-17", modified: "2026-03-21" },
   "/daily-challenge": { published: "2025-07-29", modified: "2026-04-22" },
-  "/daily-notes": { published: "2026-12-21", modified: "2026-12-21" },
+  "/daily-notes": { published: "2026-12-21", modified: "2026-12-22" },
   "/glossary": { published: "2025-12-15", modified: "2026-03-28" },
   "/qna": { published: "2025-08-13", modified: "2026-08-22" },
   "/quick-reference": { published: "2026-01-21", modified: "2026-11-11" },
