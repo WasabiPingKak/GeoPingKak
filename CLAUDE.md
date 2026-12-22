@@ -196,7 +196,9 @@ GeoPingKak/
 │   │
 │   ├── scripts/
 │   │   ├── lib/svg-map.mjs           # 產生 SVG 地圖的共用工具（弧線投影簡化、路徑壓縮、標籤位置）
+│   │   ├── lib/cjk-spacing.mjs       # 中文與英數字之間補空白的規則（補空白腳本與測試共用）
 │   │   ├── generate-jp-region-map.mjs # 產生日本地圖 SVG 資料（node scripts/generate-jp-region-map.mjs）
+│   │   ├── space-daily-notes.mjs     # 心得中文與英數字之間補空白（node scripts/space-daily-notes.mjs）
 │   │   ├── resolve-streetview-links.mjs # 解析心得裡的 maps.app.goo.gl 短網址（node scripts/resolve-streetview-links.mjs）
 │   │   ├── sync-daily-notes-images.mjs # dev / build 前把 daily-notes/ 的成績圖複製到 public/
 │   │   ├── build-ntpc-lamp-stats.mjs # 新北市路燈 CSV → data/ntpc-lamp-stats.json（CSV 不進 repo，路徑當參數傳）
