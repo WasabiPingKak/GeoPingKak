@@ -8,6 +8,7 @@ const countryTabs = [
   { code: "印尼 (id)", href: "/quick-reference/id" },
   { code: "巴西 (br)", href: "/quick-reference/br" },
   { code: "日本 (jp)", href: "/quick-reference/jp" },
+  { code: "馬來西亞 (my)", href: "/quick-reference/my" },
   { code: "台灣 (tw)", href: "/quick-reference/tw" },
 ];
 
