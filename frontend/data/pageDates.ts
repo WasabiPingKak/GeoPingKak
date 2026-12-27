@@ -3,7 +3,7 @@
 // JSON-LD 的 datePublished / dateModified 都從這裡讀，改了頁面內容只需要更新這一處。
 export const PAGE_DATES = {
   "/": { published: "2025-07-29", modified: "2026-08-22" },
-  "/about": { published: "2026-03-25", modified: "2026-03-25" },
+  "/about": { published: "2026-03-25", modified: "2026-12-28" },
   "/community-maps": { published: "2025-09-17", modified: "2026-03-21" },
   "/daily-challenge": { published: "2025-07-29", modified: "2026-04-22" },
   "/daily-notes": { published: "2026-12-21", modified: "2026-12-27" },
