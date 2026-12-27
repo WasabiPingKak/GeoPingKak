@@ -81,18 +81,6 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* 嵌入 YouTube 影片 */}
-      <div className="relative w-full max-w-xl aspect-video mb-8">
-        <iframe
-          className="absolute inset-0 w-full h-full rounded-lg"
-          src="https://www.youtube.com/embed/_v6-N_PLbic?si=5iQ6mrrvSFDd9muo"
-          title="山葵冰角 YouTube 頻道介紹"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allowFullScreen
-        />
-      </div>
-
       {/* 邀請連結說明 */}
       <div>
         <h3 className="text-2xl font-bold mb-4">訂閱遊戲</h3>

@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/quick-reference/br',
     '/quick-reference/id',
     '/quick-reference/jp',
+    '/quick-reference/my',
     '/quick-reference/tw',
     '/recommend_settings',
     '/source',

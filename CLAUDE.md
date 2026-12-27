@@ -77,6 +77,7 @@ GeoPingKak/
 │   │   │   ├── br/page.tsx
 │   │   │   ├── id/page.tsx
 │   │   │   ├── jp/page.tsx           # 日本地方區分與電話區碼（SVG 地圖）
+│   │   │   ├── my/page.tsx           # 馬來文路牌單字與縮寫對照表
 │   │   │   └── tw/page.tsx           # 台灣電線桿座標（MapLibre 互動地圖）與新北市路燈編號（SVG 地圖）
 │   │   ├── recommend_settings/
 │   │   │   └── page.tsx
