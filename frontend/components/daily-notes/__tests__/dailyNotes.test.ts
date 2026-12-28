@@ -15,6 +15,7 @@ import {
   noteTitle,
   shiftMonth,
 } from "../noteDates";
+import { toNoteBlocks } from "../noteBlocks";
 import { parseNoteText } from "../parseNote";
 import streetViewLinks from "@/data/streetViewLinks.json";
 import { spaceCjkLine, spaceCjkText } from "../../../scripts/lib/cjk-spacing.mjs";
@@ -24,6 +25,32 @@ import path from "node:path";
 const FULL_URL =
   "https://www.google.com/maps/@43.6046,1.4442,3a,75y,123.45h,95.5t/data=" +
   "!3m7!1e1!3m5!1sAbC-123_xyz!2e0!6shttps:%2F%2Fstreetviewpixels!7i16384!8i8192?entry=tts";
+
+describe("toNoteBlocks", () => {
+  it("groups consecutive tab-separated lines into one table", () => {
+    const body = "前文\n俄語\tгород\tг.\n烏克蘭語\tмісто\tм.\n都代表城市\n第二行";
+    expect(toNoteBlocks(body)).toEqual([
+      { kind: "text", text: "前文" },
+      {
+        kind: "table",
+        rows: [
+          ["俄語", "город", "г."],
+          ["烏克蘭語", "місто", "м."],
+        ],
+      },
+      { kind: "text", text: "都代表城市\n第二行" },
+    ]);
+  });
+
+  it("keeps map links as separate blocks", () => {
+    const url = "https://maps.app.goo.gl/abc";
+    expect(toNoteBlocks(`前文\n${url}\n後文`)).toEqual([
+      { kind: "text", text: "前文" },
+      { kind: "map", url },
+      { kind: "text", text: "後文" },
+    ]);
+  });
+});
 
 describe("parseStreetViewUrl", () => {
   it("reads position, heading, tilt and pano id from a full street view URL", () => {
