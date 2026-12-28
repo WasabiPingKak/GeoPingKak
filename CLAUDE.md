@@ -126,6 +126,7 @@ GeoPingKak/
 │   │   │   ├── NoteCollapse.tsx      # 收合外框（Client），依讀者當下日期決定防雷／展開，成績圖收合時也顯示
 │   │   │   ├── noteDates.ts          # 日期標題、錨點 id（#note-YYYY-MM-DD）、月曆格子、最近 N 天、跳轉
 │   │   │   ├── loadNotes.ts          # build 時讀根目錄 daily-notes/YYYY-MM/*.txt（伺服器端）
+│   │   │   ├── noteBlocks.ts         # 內文切成文字、街景、表格（Tab 分隔的連續幾行）區塊
 │   │   │   ├── parseNote.ts          # 心得 txt → 回合資料（「1. 國家」標題、最後一行分數）
 │   │   │   ├── spoiler.ts            # 防雷規則：官方 UTC 午夜（台灣 8 點）換題，當天收合，最新已過的一篇展開
 │   │   │   ├── useChallengeToday.ts  # 目前進行中的官方挑戰日期（Client hook，每分鐘更新）

@@ -1,24 +1,8 @@
 import streetViewLinks from "@/data/streetViewLinks.json";
-import { isMapsUrlLine, parseStreetViewUrl, toStreetViewEmbedUrl } from "./streetView";
+import { toNoteBlocks } from "./noteBlocks";
+import { parseStreetViewUrl, toStreetViewEmbedUrl } from "./streetView";
 
 const RESOLVED: Record<string, string> = streetViewLinks;
-
-type Block = { kind: "text"; text: string } | { kind: "map"; url: string };
-
-// 連續的文字行合成一段，自成一行的地圖網址拆成獨立區塊
-function toBlocks(body: string): Block[] {
-  const blocks: Block[] = [];
-  for (const line of body.split("\n")) {
-    if (isMapsUrlLine(line)) {
-      blocks.push({ kind: "map", url: line.trim() });
-      continue;
-    }
-    const last = blocks[blocks.length - 1];
-    if (last?.kind === "text") last.text += `\n${line}`;
-    else blocks.push({ kind: "text", text: line });
-  }
-  return blocks;
-}
 
 const URL_RE = /(https?:\/\/[^\s]+)/;
 
@@ -90,18 +74,38 @@ function StreetViewEmbed({ url }: { url: string }) {
   );
 }
 
+function NoteTable({ rows }: { rows: string[][] }) {
+  return (
+    <div className="my-2 overflow-x-auto">
+      <table>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i}>
+              {row.map((cell, j) => (
+                <td key={j} className="pr-6 text-left align-top">
+                  <Linkified text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function NoteBody({ body }: { body: string }) {
   return (
     <div className="text-zinc-200 leading-relaxed">
-      {toBlocks(body).map((block, i) =>
-        block.kind === "map" ? (
-          <StreetViewEmbed key={i} url={block.url} />
-        ) : (
+      {toNoteBlocks(body).map((block, i) => {
+        if (block.kind === "map") return <StreetViewEmbed key={i} url={block.url} />;
+        if (block.kind === "table") return <NoteTable key={i} rows={block.rows} />;
+        return (
           <p key={i} className="whitespace-pre-line">
             <Linkified text={block.text.trim()} />
           </p>
-        )
-      )}
+        );
+      })}
     </div>
   );
 }
