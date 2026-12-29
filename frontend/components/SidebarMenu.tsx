@@ -15,7 +15,6 @@ const navItems = [
   { href: "/tutorial", label: "入門教學" },
   { href: "/quick-reference/id", label: "速查筆記" },
   { href: "/glossary", label: "名詞解釋" },
-  { href: "/community-maps", label: "社群地圖推薦" },
   { href: "/source", label: "進階學習資源" },
   { divider: true },
   // 直播企劃提案：內文待修，暫時從選單隱藏（頁面仍可用網址開啟）

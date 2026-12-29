@@ -25,7 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/quick-reference/tw',
     '/recommend_settings',
     '/source',
-    '/community-maps',
     '/about',
   ];
 
