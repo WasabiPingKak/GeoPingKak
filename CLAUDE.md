@@ -56,8 +56,6 @@ GeoPingKak/
 │   │   ├── globals.css
 │   │   ├── about/
 │   │   │   └── page.tsx
-│   │   ├── community-maps/
-│   │   │   └── page.tsx
 │   │   ├── daily-challenge/
 │   │   │   ├── page.tsx
 │   │   │   ├── client.tsx
@@ -111,9 +109,6 @@ GeoPingKak/
 │   │   │   ├── JsonLd.tsx            # JSON-LD 結構化資料 inline 輸出
 │   │   │   ├── MapLinkCard.tsx
 │   │   │   └── WarningCard.tsx
-│   │   ├── community-maps/
-│   │   │   ├── CommunityMapList.tsx
-│   │   │   └── RecommendedMapIntro.tsx
 │   │   ├── daily-challenge/
 │   │   │   ├── CasualGuessrPromo.tsx # CasualGuessr 導流卡
 │   │   │   ├── ChallengeDescription.tsx
